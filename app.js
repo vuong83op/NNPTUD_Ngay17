@@ -27,9 +27,10 @@ app.use('/users', usersRouter);
 app.use('/roles', rolesRouter);
 app.use('/api/v1/products', require('./routes/products'));
 app.use('/api/v1/categories', require('./routes/categories'));
+app.use('/api/v1/inventories', require('./routes/inventories'));
 
 // MongoDB connection
-const mongoURI = process.env.MONGODB_URI || 'mongodb+srv://tranvuongab23_db_user:rkDZTxdz287Je1LW@cluster0.fv4hyqf.mongodb.net/NNPTUD-C3?appName=Cluster0';
+const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/NNPTUD-C3';
 
 mongoose.connect(mongoURI)
   .then(() => {

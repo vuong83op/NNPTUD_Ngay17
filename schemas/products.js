@@ -34,6 +34,29 @@ let productSchema = new mongoose.Schema({
         default:false
     }
 })
+
+// Auto create inventory when product is created
+productSchema.post('save', async function (doc, next) {
+    try {
+        // require here to avoid circular dependency issues
+        let inventoryModel = require('./inventories');
+        await inventoryModel.updateOne(
+            { product: doc._id },
+            {
+                $setOnInsert: {
+                    product: doc._id,
+                    stock: 0,
+                    reserved: 0,
+                    soldCount: 0,
+                },
+            },
+            { upsert: true }
+        );
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 module.exports = new mongoose.model(
     'product',productSchema
 )

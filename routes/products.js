@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 let productModel = require('../schemas/products');
+let inventoryModel = require('../schemas/inventories');
 const { default: slugify } = require('slugify');
 
 // GET ALL - Lấy tất cả sản phẩm (không cần truy vấn)
@@ -44,6 +45,21 @@ router.post('/', async function (req, res, next) {
       category: req.body.category,
     });
     await newProduct.save();
+
+    // create inventory for this product (idempotent)
+    await inventoryModel.updateOne(
+      { product: newProduct._id },
+      {
+        $setOnInsert: {
+          product: newProduct._id,
+          stock: 0,
+          reserved: 0,
+          soldCount: 0,
+        },
+      },
+      { upsert: true }
+    );
+
     res.send(newProduct);
   } catch (error) {
     res.status(400).send({ message: error.message });
